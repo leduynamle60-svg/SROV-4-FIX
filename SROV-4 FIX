@@ -1,0 +1,160 @@
+-- SROV-3 Update Script | SROV-4 improved
+-- Menu test bảo mật Vietnam Military Barrack
+
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+local player = Players.LocalPlayer
+
+local guiParent = game:FindFirstChild("CoreGui") or player:FindFirstChild("PlayerGui") or game:GetService("CoreGui")
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SROV4_GUI"
+ScreenGui.Parent = guiParent
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 250, 0, 400)
+MainFrame.Position = UDim2.new(0, 20, 0.2, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.Active = true
+pcall(function() MainFrame.Draggable = true end)
+
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "Vietnam Military Barrack"
+Title.TextColor3 = Color3.fromRGB(0, 255, 0)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 18
+
+local StartBtn = Instance.new("TextButton", MainFrame)
+StartBtn.Size = UDim2.new(1, -20, 0, 40)
+StartBtn.Position = UDim2.new(0, 10, 0, 50)
+StartBtn.Text = "START"
+StartBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+StartBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+local MenuFrame = Instance.new("Frame", MainFrame)
+MenuFrame.Size = UDim2.new(1, -20, 1, -110)
+MenuFrame.Position = UDim2.new(0, 10, 0, 100)
+MenuFrame.BackgroundTransparency = 1
+MenuFrame.Visible = false
+
+local function createButton(text, order)
+    local btn = Instance.new("TextButton", MenuFrame)
+    btn.Size = UDim2.new(1, 0, 0, 35)
+    btn.Position = UDim2.new(0, 0, 0, (order - 1) * 40)
+    btn.Text = text
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    return btn
+end
+
+local ProfileBtn = createButton("Profile", 1)
+local VMTDBtn = createButton("VMTD (Cục Quân Huấn)", 2)
+local InfiniteYieldBtn = createButton("Infinite Yield", 3)
+local FreeCamBtn = createButton("Free Cam", 4)
+local UpdateBtn = createButton("Update", 5)
+
+local ProfileFrame = Instance.new("Frame", ScreenGui)
+ProfileFrame.Size = UDim2.new(0, 300, 0, 150)
+ProfileFrame.Position = UDim2.new(0.5, -150, 0.3, 0)
+ProfileFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+ProfileFrame.Visible = false
+
+local ProfileText = Instance.new("TextLabel", ProfileFrame)
+ProfileText.Size = UDim2.new(1, -10, 1, -10)
+ProfileText.Position = UDim2.new(0, 5, 0, 5)
+ProfileText.BackgroundTransparency = 1
+ProfileText.TextColor3 = Color3.fromRGB(255, 255, 255)
+ProfileText.TextWrapped = true
+ProfileText.TextSize = 16
+
+ProfileBtn.MouseButton1Click:Connect(function()
+    if ProfileFrame.Visible then
+        ProfileFrame.Visible = false
+    else
+        local p = player
+        local accAge = p.AccountAge .. " ngày"
+        local rank = "Không rõ"
+        if p:FindFirstChild("leaderstats") then
+            for _, stat in pairs(p.leaderstats:GetChildren()) do
+                if stat:IsA("StringValue") or stat:IsA("IntValue") then
+                    rank = stat.Name .. ": " .. tostring(stat.Value)
+                end
+            end
+        end
+        ProfileText.Text = "Tên hiển thị: " .. p.DisplayName ..
+            "\nTên người dùng: " .. p.Name ..
+            "\nUserId: " .. p.UserId ..
+            "\nNgày tạo acc: " .. accAge ..
+            "\nRank hiện tại: " .. rank
+        ProfileFrame.Visible = true
+    end
+end)
+
+local RankFrame = Instance.new("ScrollingFrame", MenuFrame)
+RankFrame.Size = UDim2.new(1, 0, 3, 0)
+RankFrame.Position = UDim2.new(1, 5, 0, 80)
+RankFrame.Visible = false
+RankFrame.CanvasSize = UDim2.new(0, 0, 5, 0)
+RankFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+
+local ranks = {
+    "[TSP1] Trial Staff Phase 1", "[TSP2] Trial Staff Phase 2", "[TSP3] Trial Staff Phase 3", "[TSP4] Trial Staff Phase 4",
+    "[JDS] Junior Directing Staff", "[DS] Directing Staff", "[SDS] Senior Directing Staff", "[HDS] Head Directing Staff",
+    "[LS] Leading Staff", "[B.SGT] Brigade Sergeant", "[B.SGM] Brigade Sergeant Major", "[BSF] Brigade Staff",
+    "[BXS] Brigade Executive Staff", "[BCS] Brigade Commanding Staff", "[BXO] Brigade Executive Officer",
+    "[BCO] Brigade Commanding Officer", "[ADV] Advisor", "[XO] Executive Officer", "[CO] Commanding Officer",
+    "[DCH] Deputy Chief", "[CH] Chief", "Overseer", "Holder"
+}
+
+for i, r in ipairs(ranks) do
+    local rb = Instance.new("TextButton", RankFrame)
+    rb.Size = UDim2.new(1, -10, 0, 35)
+    rb.Position = UDim2.new(0, 5, 0, (i - 1) * 40)
+    rb.Text = r
+    rb.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    rb.TextColor3 = Color3.fromRGB(255, 255, 255)
+    rb.MouseButton1Click:Connect(function()
+        pcall(function() player:LoadCharacter() end)
+        pcall(function()
+            StarterGui:SetCore("SendNotification", {
+                Title = "VMTD Rank",
+                Text = "Bạn đã chọn rank: " .. r,
+                Duration = 3
+            })
+        end)
+    end)
+end
+
+VMTDBtn.MouseButton1Click:Connect(function()
+    RankFrame.Visible = not RankFrame.Visible
+end)
+
+InfiniteYieldBtn.MouseButton1Click:Connect(function()
+    pcall(function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-yield-51186"))()
+    end)
+end)
+
+FreeCamBtn.MouseButton1Click:Connect(function()
+    pcall(function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/Roblox/Roblox-Client-Tracker/refs/heads/master/ExtraContent/LuaPackages/Workspace/FreeCamera/init.lua"))()
+    end)
+end)
+
+UpdateBtn.MouseButton1Click:Connect(function()
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = "Thông báo",
+            Text = "Sẽ tiếp tục cố gắng update script trong khoảng thời gian sắp tới…",
+            Duration = 5
+        })
+    end)
+end)
+
+StartBtn.MouseButton1Click:Connect(function()
+    MenuFrame.Visible = not MenuFrame.Visible
+end)
